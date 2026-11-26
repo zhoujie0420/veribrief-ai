@@ -1,0 +1,11 @@
+file '/Users/jiezhou/.gemini/antigravity/scratch/veribrief-ai/docs/f0_title.png'
+duration 9
+file '/Users/jiezhou/.gemini/antigravity/scratch/veribrief-ai/docs/f1_biomed.png'
+duration 14
+file '/Users/jiezhou/.gemini/antigravity/scratch/veribrief-ai/docs/f2_climate.png'
+duration 12
+file '/Users/jiezhou/.gemini/antigravity/scratch/veribrief-ai/docs/f3_byok.png'
+duration 11
+file '/Users/jiezhou/.gemini/antigravity/scratch/veribrief-ai/docs/f4_outro.png'
+duration 9
+file '/Users/jiezhou/.gemini/antigravity/scratch/veribrief-ai/docs/f4_outro.png'

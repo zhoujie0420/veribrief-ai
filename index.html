@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriBrief AI — Real-Time Evidence-Grounded Claim Auditor & Hallucination Firewall</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">VB</div>
+      <div>
+        <h1>VeriBrief AI</h1>
+        <p class="subtitle">Real-Time Evidence-Grounded Claim Auditor &amp; Hallucination Firewall</p>
+      </div>
+    </div>
+    <div class="topbar-badges">
+      <span class="pill pill-live"><span class="dot"></span>Live OpenAlex + Crossref + Wikipedia</span>
+      <span class="pill pill-mode" id="modeBadge">Zero-Key Instant Mode</span>
+      <button class="btn btn-ghost" id="toggleByokBtn" type="button">BYOK LLM Settings</button>
+    </div>
+  </header>
+
+  <section class="byok-drawer hidden" id="byokDrawer">
+    <div class="byok-inner">
+      <div>
+        <h3>Optional BYOK LLM Semantic Verifier</h3>
+        <p class="muted">Works 100% live without any API key using deterministic retrieval &amp; overlap scoring. Add an OpenAI-compatible key (OpenAI, OpenRouter, or local Ollama) to upgrade to LLM entailment grading. Keys stay in browser memory only.</p>
+      </div>
+      <div class="byok-fields">
+        <label>
+          Endpoint URL
+          <input type="url" id="byokEndpoint" value="https://api.openai.com/v1/chat/completions" />
+        </label>
+        <label>
+          Model
+          <input type="text" id="byokModel" value="gpt-4o-mini" />
+        </label>
+        <label>
+          API Key (optional)
+          <input type="password" id="byokKey" placeholder="sk-... (never sent to any backend)" />
+        </label>
+        <button class="btn btn-primary" id="saveByokBtn" type="button">Apply</button>
+      </div>
+    </div>
+  </section>
+
+  <main class="layout">
+    <!-- Left Column: Input & Controls -->
+    <section class="panel input-panel">
+      <div class="panel-header">
+        <h2>1. Paste Draft, AI Output, or Research Brief</h2>
+        <div class="presets">
+          <button class="chip" data-preset="ai_climate" type="button">AI Climate Report</button>
+          <button class="chip" data-preset="biomed_doi" type="button">Biomedical + Fake DOI</button>
+          <button class="chip" data-preset="quantum_news" type="button">Quantum Computing Brief</button>
+        </div>
+      </div>
+
+      <textarea id="draftInput" rows="12" placeholder="Paste any AI-generated article, academic abstract, or policy brief with claims, statistics, or DOIs..."></textarea>
+
+      <div class="input-actions">
+        <div class="source-toggles">
+          <label><input type="checkbox" id="srcOpenAlex" checked /> OpenAlex (250M+ Papers)</label>
+          <label><input type="checkbox" id="srcCrossref" checked /> Crossref (DOI Audit)</label>
+          <label><input type="checkbox" id="srcWiki" checked /> Wikipedia REST</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+          <button class="btn btn-primary" id="auditBtn" type="button">Run Live Evidence Audit</button>
+        </div>
+      </div>
+
+      <div class="pipeline-bar" id="pipelineBar">
+        <span class="step" data-step="extract">1. Claim Extraction</span>
+        <span class="sep">→</span>
+        <span class="step" data-step="retrieve">2. Live Primary-Source Retrieval</span>
+        <span class="sep">→</span>
+        <span class="step" data-step="score">3. Entailment &amp; Risk Scoring</span>
+        <span class="sep">→</span>
+        <span class="step" data-step="cert">4. SHA-256 Certificate</span>
+      </div>
+    </section>
+
+    <!-- Right Column: Trust Dashboard -->
+    <section class="panel score-panel">
+      <div class="panel-header">
+        <h2>2. Grounding &amp; Hallucination Firewall</h2>
+        <div class="export-row">
+          <button class="btn btn-ghost btn-sm" id="exportJsonBtn" type="button" disabled>Export JSON Cert</button>
+          <button class="btn btn-ghost btn-sm" id="exportMdBtn" type="button" disabled>Export Markdown</button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card kpi-score">
+          <div class="kpi-label">Trust Score</div>
+          <div class="kpi-value" id="kpiTrust">—</div>
+          <div class="kpi-sub" id="kpiVerdict">Awaiting audit</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Claims Audited</div>
+          <div class="kpi-value" id="kpiTotal">0</div>
+          <div class="kpi-sub" id="kpiSources">0 live sources checked</div>
+        </div>
+        <div class="kpi-card kpi-good">
+          <div class="kpi-label">Supported</div>
+          <div class="kpi-value" id="kpiSupported">0</div>
+          <div class="kpi-sub">Primary source match</div>
+        </div>
+        <div class="kpi-card kpi-bad">
+          <div class="kpi-label">Flagged / Risk</div>
+          <div class="kpi-value" id="kpiFlagged">0</div>
+          <div class="kpi-sub">Hallucination or bad DOI</div>
+        </div>
+      </div>
+
+      <div class="heatmap-wrap">
+        <div class="heatmap-header">
+          <span>Hallucination Risk Heatmap</span>
+          <span class="muted" id="certHashPreview">SHA-256: —</span>
+        </div>
+        <div class="heatmap-bar" id="heatmapBar">
+          <div class="heatmap-empty">Run an audit to visualize claim-by-claim grounding density</div>
+        </div>
+      </div>
+
+      <div class="claims-list" id="claimsList">
+        <div class="empty-state">
+          <p><strong>Zero-Server Responsible AI Verification</strong></p>
+          <p class="muted">Select a preset above or paste any text and click <em>Run Live Evidence Audit</em>. VeriBrief decomposes atomic claims, verifies every DOI against Crossref, queries peer-reviewed literature via OpenAlex, cross-checks entities via Wikipedia, and mints a SHA-256 audit certificate.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>VeriBrief AI · Built for SLAY HACKS 2026 · 100% Client-Side, Open-Source MIT</span>
+    <a href="https://github.com/zhoujie0420/veribrief-ai" target="_blank" rel="noopener">GitHub Repository</a>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
